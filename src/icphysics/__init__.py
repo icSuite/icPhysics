@@ -54,6 +54,12 @@ from .fang_2025 import (
     FANG_2025_MODEL_DOI, FANG_2025_ENERGY_RANGE_KEV,
     FANG_2025_REFERENCE_FIELD_MICROTESLA,
 )
+from .galand_richmond import (
+    galand_richmond_proton_conductance,
+    GALAND_RICHMOND_MODEL_DOI, GALAND_RICHMOND_ENERGY_RANGE_KEV,
+    GALAND_RICHMOND_REFERENCE_FIELD_MICROTESLA,
+    GALAND_RICHMOND_FIELD_HEIGHT_KM,
+)
 
 __all__ = [
     "ped", "hall", "peduncertainty", "halluncertainty",
@@ -86,4 +92,8 @@ __all__ = [
     "fang_2025_conductance", "fang_2025_conductance_uncertainty",
     "FANG_2025_MODEL_DOI", "FANG_2025_ENERGY_RANGE_KEV",
     "FANG_2025_REFERENCE_FIELD_MICROTESLA",
+    "galand_richmond_proton_conductance",
+    "GALAND_RICHMOND_MODEL_DOI", "GALAND_RICHMOND_ENERGY_RANGE_KEV",
+    "GALAND_RICHMOND_REFERENCE_FIELD_MICROTESLA",
+    "GALAND_RICHMOND_FIELD_HEIGHT_KM",
 ]
