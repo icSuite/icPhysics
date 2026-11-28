@@ -26,7 +26,13 @@ from .zhang_paxton_lookup import (
     DETECTOR_GRID_ID as ZHANG_PAXTON_DETECTOR_GRID_ID,
     LEGACY_GRID_ID as ZHANG_PAXTON_LEGACY_GRID_ID,
 )
-from .hardy import hardy_ion_precipitation
+from .hardy import (
+    hardy_ion_precipitation,
+    collapsed_hardy_ion_energy_flux_weighted,
+    HARDY_ION_LATITUDE_RANGE_DEGREES,
+    DEFAULT_COLLAPSED_HARDY_MLAT_STEP_DEGREES,
+    DEFAULT_COLLAPSED_HARDY_MLT_STEP_HOURS,
+)
 from .hardy_electron import (
     hardy_electron_precipitation, HARDY_ELECTRON_MODEL_DOI,
     HARDY_ELECTRON_COEFFICIENT_VERSION, HARDY_ELECTRON_KP_POLICY,
@@ -71,7 +77,11 @@ __all__ = [
     "collapsed_zhang_paxton_q_weighted",
     "DEFAULT_COLLAPSED_MLT_STEP_HOURS",
     "ZHANG_PAXTON_DETECTOR_GRID_ID", "ZHANG_PAXTON_LEGACY_GRID_ID",
-    "hardy_ion_precipitation", "hardy_electron_precipitation",
+    "hardy_ion_precipitation", "collapsed_hardy_ion_energy_flux_weighted",
+    "HARDY_ION_LATITUDE_RANGE_DEGREES",
+    "DEFAULT_COLLAPSED_HARDY_MLAT_STEP_DEGREES",
+    "DEFAULT_COLLAPSED_HARDY_MLT_STEP_HOURS",
+    "hardy_electron_precipitation",
     "precipitation_from_hardy", "precipitation_from_hardy_effective",
     "precipitation_from_collapsed_hardy_effective",
     "precipitation_from_collapsed_zhang_paxton",

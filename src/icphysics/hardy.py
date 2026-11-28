@@ -37,12 +37,15 @@ Hardy et al. (1991), JGR, https://doi.org/10.1029/90JA02451
 
 #%% Imports
 
+from functools import lru_cache
+
 import numpy as np
 
 from .hardy_coefficients import (
     ENERGY_FLUX_COEFFICIENTS,
     NUMBER_FLUX_COEFFICIENTS,
 )
+from .zhang_paxton import latitude_cell_area_weights, regular_latitude_grid
 
 
 #%% Published background levels
@@ -50,6 +53,13 @@ from .hardy_coefficients import (
 # ions cm^-2 s^-1 sr^-1 and keV cm^-2 s^-1 sr^-1, respectively
 POLEWARD_NUMBER_FLUX = 6.31e5
 POLEWARD_ENERGY_FLUX = 1.41e5
+
+
+#%% Collapsed-model definition
+
+HARDY_ION_LATITUDE_RANGE_DEGREES = (50.0, 90.0)
+DEFAULT_COLLAPSED_HARDY_MLAT_STEP_DEGREES = 0.01
+DEFAULT_COLLAPSED_HARDY_MLT_STEP_HOURS = 0.1
 
 
 #%% Published equations
@@ -262,4 +272,169 @@ def hardy_ion_precipitation(kp, mlt, mlat):
         "number_flux": number_flux,
         "energy_flux": energy_flux,
         "mean_energy": mean_energy,
+    }
+
+
+#%% Energy-flux-weighted latitude collapse
+
+def _as_unmasked_float(value):
+    """Return ordinary float arrays with masked values represented by NaN."""
+    return np.asarray(np.ma.filled(np.ma.asarray(value, dtype=float), np.nan))
+
+
+def _collapse_hardy_ion_energy_flux_weighted(kp, mlt, latitude_step):
+    """Evaluate the direct weighted Hardy collapse at each Kp/MLT pair."""
+
+    kp_grid, mlt_grid = np.broadcast_arrays(
+        _as_unmasked_float(kp),
+        _as_unmasked_float(mlt),
+    )
+    lower_mlat, upper_mlat = HARDY_ION_LATITUDE_RANGE_DEGREES
+    latitude, latitude_edges = regular_latitude_grid(
+        lower_mlat, upper_mlat, latitude_step
+    )
+    area = latitude_cell_area_weights(latitude_edges)
+
+    local = hardy_ion_precipitation(
+        kp_grid[..., None],
+        mlt_grid[..., None],
+        latitude,
+    )
+    local_energy = local["mean_energy"]
+    local_energy_flux = local["energy_flux"]
+    usable = (
+        np.isfinite(local_energy)
+        & np.isfinite(local_energy_flux)
+        & (local_energy_flux >= 0)
+    )
+
+    # The energy-flux factor Q matches the selected Zhang--Paxton collapse.
+    # It emphasizes latitude cells carrying modeled precipitating power. This
+    # is intentionally not the particle-number-weighted mean sum(Q)/sum(N).
+    weights = np.where(usable, area * local_energy_flux, 0.0)
+    weight_sum = np.sum(weights, axis=-1)
+    weighted_energy_sum = np.sum(
+        np.where(usable, weights * local_energy, 0.0), axis=-1
+    )
+    energy = np.divide(
+        weighted_energy_sum,
+        weight_sum,
+        out=np.full(kp_grid.shape, np.nan, dtype=float),
+        where=weight_sum > 0,
+    )
+
+    squared_deviation = (local_energy - energy[..., None]) ** 2
+    weighted_variance_sum = np.sum(
+        np.where(usable, weights * squared_deviation, 0.0), axis=-1
+    )
+    variance = np.divide(
+        weighted_variance_sum,
+        weight_sum,
+        out=np.full(kp_grid.shape, np.nan, dtype=float),
+        where=weight_sum > 0,
+    )
+    spread = np.sqrt(np.maximum(variance, 0.0))
+    return energy, spread
+
+
+@lru_cache(maxsize=None)
+def _collapsed_hardy_ion_mlt_profile(kp, latitude_step, mlt_step):
+    """Calculate one reusable periodic energy-flux-weighted MLT profile."""
+
+    mlt = np.arange(0, 24, mlt_step)
+    energy, spread = _collapse_hardy_ion_energy_flux_weighted(
+        np.full(mlt.shape, kp), mlt, latitude_step
+    )
+    return mlt, energy, spread
+
+
+def collapsed_hardy_ion_energy_flux_weighted(
+    kp,
+    mlt,
+    latitude_step=DEFAULT_COLLAPSED_HARDY_MLAT_STEP_DEGREES,
+    mlt_step=DEFAULT_COLLAPSED_HARDY_MLT_STEP_HOURS,
+):
+    """Return one latitude-independent Hardy ion mean energy per Kp and MLT.
+
+    The Hardy ion model is evaluated over its complete published 50--90 degree
+    corrected-geomagnetic-latitude domain. Local ``mean_energy`` is averaged
+    with spherical latitude-cell area times local ion energy flux. This is the
+    same spatial weighting definition selected for the collapsed
+    Zhang--Paxton Q-weighted model and emphasizes cells carrying modeled
+    precipitating power.
+
+    This quantity is not a particle-number-weighted aggregate energy. Such a
+    statistic would use area times number flux and equal the ratio of total
+    modeled energy flux to total modeled number flux. The returned
+    ``energy_spread`` is the area-times-energy-flux-weighted RMS MLAT variation
+    around the representative energy. It is structural spread discarded by
+    removing MLAT, not measurement or predictive uncertainty.
+
+    Parameters
+    ----------
+    kp : float or array
+        Planetary Kp index. Finite values are clipped to the Hardy table range
+        0--6, and fractional Kp retains the base model's evaluated-log-flux
+        interpolation semantics.
+    mlt : float or array
+        Magnetic local time [hours], periodically wrapped onto [0, 24).
+    latitude_step : float, optional
+        Regular latitude-cell width [degrees]. It must divide 40 degrees
+        exactly. The 50--90-degree model domain itself is fixed.
+    mlt_step : float, optional
+        Cached periodic-profile spacing [hours]. It must divide 24 exactly.
+
+    Returns
+    -------
+    dict
+        Ordinary NumPy arrays ``energy`` and ``energy_spread`` [keV], effective
+        clipped ``kp``, periodic ``mlt`` [hours], and boolean ``valid``. Output
+        arrays have the broadcast shape of ``kp`` and ``mlt``; scalar inputs
+        produce zero-dimensional arrays. Masked and nonfinite inputs remain
+        unavailable.
+    """
+
+    if not np.isfinite(mlt_step) or mlt_step <= 0 or mlt_step > 24:
+        raise ValueError("mlt_step must be finite and between 0 and 24 hours")
+    if not np.isclose(24 / mlt_step, round(24 / mlt_step)):
+        raise ValueError("mlt_step must divide 24 hours exactly")
+
+    lower_mlat, upper_mlat = HARDY_ION_LATITUDE_RANGE_DEGREES
+    regular_latitude_grid(lower_mlat, upper_mlat, latitude_step)
+    kp_grid, mlt_grid = np.broadcast_arrays(
+        _as_unmasked_float(kp),
+        _as_unmasked_float(mlt),
+    )
+    energy = np.full(kp_grid.shape, np.nan, dtype=float)
+    spread = np.full(kp_grid.shape, np.nan, dtype=float)
+    finite = np.isfinite(kp_grid) & np.isfinite(mlt_grid)
+    effective_kp = np.clip(kp_grid, 0, 6)
+
+    for kp_value in np.unique(effective_kp[finite]):
+        profile_mlt, profile_energy, profile_spread = (
+            _collapsed_hardy_ion_mlt_profile(
+                float(kp_value), float(latitude_step), float(mlt_step)
+            )
+        )
+        selected = finite & (effective_kp == kp_value)
+        periodic_mlt = np.append(profile_mlt, 24.0)
+        periodic_energy = np.append(profile_energy, profile_energy[0])
+        periodic_spread = np.append(profile_spread, profile_spread[0])
+        target_mlt = np.mod(mlt_grid[selected], 24)
+        energy[selected] = np.interp(
+            target_mlt, periodic_mlt, periodic_energy
+        )
+        spread[selected] = np.interp(
+            target_mlt, periodic_mlt, periodic_spread
+        )
+
+    valid = np.asarray(
+        finite & np.isfinite(energy) & np.isfinite(spread), dtype=bool
+    )
+    return {
+        "energy": energy,
+        "energy_spread": spread,
+        "kp": np.where(finite, effective_kp, np.nan),
+        "mlt": np.where(finite, np.mod(mlt_grid, 24), np.nan),
+        "valid": valid,
     }
