@@ -1,9 +1,9 @@
 # Handoff - Latest
 
 Last updated: 2026-12-04
-Integration base: `7b26dfb` (`feat/hardy-conductance`)
-Worktree state: consolidation verified; preserved unrelated research and
-project-memory changes remain uncommitted.
+Consolidation commit: `aadbe14`, published on `main`
+Worktree state: Zhang--Paxton consolidation is committed and pushed;
+preserved unrelated research and project-memory changes remain uncommitted.
 
 ## Latest checkpoint: Zhang--Paxton is consolidated into icPhysics
 
@@ -14,14 +14,18 @@ The standalone package is no longer a declared or imported runtime dependency.
 
 Verification is exact: coefficient arrays, scalar behavior, clipping, and a
 7-by-7-by-6 Kp/MLT/MLAT grid match the standalone implementation. The isolated
-consolidation tree passes 179 tests. Direct icBuilder imports and two provenance
-writers were migrated to the icPhysics API; 31 focused downstream tests pass,
-all modified scripts parse, and no direct standalone runtime import remains in
-the other repositories. A wheel builds successfully and its metadata contains
-no standalone-package requirement.
+consolidation tree passes 179 tests; the restored broader research worktree
+passes 185. Direct icBuilder imports and two provenance writers were migrated
+to the icPhysics API; 31 focused downstream tests pass, all modified scripts
+parse, and no direct standalone runtime import remains in the other
+repositories. A wheel builds successfully and its metadata contains no
+standalone-package requirement.
 
-Keep the clean standalone repository as validation history until remote
-archival is explicitly approved.
+The complete linear feature history is now on `main`. Four local feature
+branches and three remote feature branches were removed after containment was
+verified. Next: review and commit the bounded icBuilder migration. Keep the
+clean standalone repository as validation history until remote archival is
+explicitly approved.
 
 ## Portfolio impact
 

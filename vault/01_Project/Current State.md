@@ -1,9 +1,9 @@
 # Current State
 
 Last reviewed: 2026-12-04 (Zhang--Paxton consolidation)
-Integration base: `7b26dfb` (`feat/hardy-conductance`)
-Worktree state: Zhang--Paxton consolidation is verified; preserved unrelated
-research and project-memory changes remain in the worktree.
+Consolidation commit: `aadbe14`, published on `main`
+Worktree state: Zhang--Paxton consolidation is committed and pushed;
+preserved unrelated research and project-memory changes remain in the worktree.
 
 ## Zhang--Paxton model consolidated into icPhysics
 
@@ -17,13 +17,17 @@ base `zhang_paxton()` evaluator and model-provenance constants are public.
 The external `zhangpaxton2008` runtime dependency has been removed. Coefficient
 arrays, scalar outputs, clipping behavior, and a 7-by-7-by-6 Kp/MLT/MLAT grid
 match the standalone package exactly. The isolated consolidation tree passes
-179 tests. All direct downstream icBuilder imports and provenance writers now use
-the icPhysics API; 31 focused icBuilder tests pass and a repository-wide source
-search finds no remaining runtime import outside the standalone repository. A
-wheel builds successfully with no `zhangpaxton2008` requirement in its metadata.
+179 tests, and the restored broader research worktree passes 185. All direct
+downstream icBuilder imports and provenance writers now use the icPhysics API;
+31 focused icBuilder tests pass and a repository-wide source search finds no
+remaining runtime import outside the standalone repository. A wheel builds
+successfully with no `zhangpaxton2008` requirement in its metadata.
 
-The clean standalone repository is retained as historical validation evidence
-until its remote archival is explicitly approved.
+`main` now contains the complete linear feature history. All four local feature
+branches and the three corresponding remote branches were removed. Next:
+review and commit the bounded icBuilder migration. The clean standalone
+repository is retained as historical validation evidence until its remote
+archival is explicitly approved.
 
 ## Flux-weighted collapsed Zhang--Paxton orbit evaluator added
 
