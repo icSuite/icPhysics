@@ -1,5 +1,17 @@
 # Decision Log
 
+## 2026-12-04 — Remove fixed-grid Zhang--Paxton lookup infrastructure
+
+**Confirmed by the user:** 46-by-46 products are dead and 184-by-184 is the
+only product grid. icPhysics will not retain 36-by-36 or 46-by-46 compatibility
+and will not replace them with a 184-by-184 lookup table.
+
+**Boundary:** icPhysics owns grid-independent Zhang--Paxton model and collapse
+calculations. Consumers supply their current grid coordinates and own product
+grid identities. The old tables, coordinate template, loader, generator,
+export script, public grid IDs, and lookup-backed precipitation wrapper are
+removed.
+
 ## 2026-12-04 — Consolidate Zhang--Paxton into icPhysics
 
 **Confirmed by the user:** icPhysics owns the published Zhang--Paxton (2008)

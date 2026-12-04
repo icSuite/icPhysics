@@ -5,11 +5,31 @@ Consolidation commit: `aadbe14`, published on `main`
 Worktree state: Zhang--Paxton consolidation is committed and pushed;
 preserved unrelated research and project-memory changes remain uncommitted.
 
+## Latest checkpoint: fixed-grid Zhang--Paxton lookups removed
+
+The user confirmed that 46-by-46 products are dead and 184-by-184 is the sole
+product grid. icPhysics now exposes only grid-independent Zhang--Paxton
+physics. The 36-by-36 and 46-by-46 tables, coordinate template, loader,
+generator/export scripts, public grid IDs, lookup tests, and lookup-backed
+precipitation wrapper were removed. No 184-by-184 lookup was added: consumers
+evaluate `zhang_paxton()` directly on their grid or use the arbitrary-MLT
+collapse APIs.
+
+Next: remove the dead product paths from icBuilder and icReader separately.
+Those repositories were not modified in this checkpoint.
+
+## Portfolio impact
+
+- Central update needed: No
+- Changes: icPhysics no longer carries product-grid lookup infrastructure.
+- Sync summary: this enforces the confirmed 184-by-184-only consumer boundary
+  without changing portfolio priority or deadlines.
+
 ## Latest checkpoint: Zhang--Paxton is consolidated into icPhysics
 
 The public `zhang_paxton(kp, mlt, mlat, clip=True)` model and its published
 coefficient tables now live in dedicated icPhysics modules. The derived
-latitude collapse, lookup, and IMAGE camera-retrieval layers remain separate.
+latitude collapse and IMAGE camera-retrieval layers remain separate.
 The standalone package is no longer a declared or imported runtime dependency.
 
 Verification is exact: coefficient arrays, scalar behavior, clipping, and a
@@ -172,25 +192,10 @@ respectively, the matching weighted RMS spreads and an area-times-sqrt(Q)-
 weighted RMS local-E0 deviation centered on effective E0. The sqrt(Q) factor
 matches the common Robinson conductance amplitude and does not prefer H or P.
 
-Both legacy and detector generator paths now carry explicit fields for all
-three energies/spreads and effective Q. Historical `E0`/`dE0` and detector
-`E0_collapsed`/`dE0_collapsed` remain exact area-mean aliases. Loaders expose
-`area_mean`, `q_weighted`, and `conductance_effective`, retain `collapsed`, and
-reject grid mismatch, missing variants, or inconsistent explicit/alias area
-fields.
-
-Focused synthetic/fixture tests cover formulas, weighting centers, exact
-Robinson conductance round trips, selection, shape, schema, all variants,
-legacy values and ambiguity rejection. The complete suite passes 108 tests.
-No generator function, CLI, multiprocessing calculation, or smoke generation
-was run.
-
-Lookup/template SHA-256 values recorded before and after this task are
-unchanged:
-
-- coordinate template: `4a5f2cc233334bc8c269e4fa30c7ee6c8b31e0f9f9e6b3cbe418d25a6b162e7c`;
-- detector lookup: `7aa440a052adf0e248e5283d4faab9641792dc21d497c9b1d6585155084887bc`;
-- legacy lookup: `ba9db0f96c80312a832761fae023157dbb8984c709a155316d356e8259bf41c8`.
+The public collapse result carries all three energies/spreads and effective Q
+directly. Focused synthetic tests cover formulas, weighting centers, exact
+Robinson conductance round trips, selection, and array behavior without a
+grid-specific schema.
 
 Scientific caveat: every dE0 is within-slice structural variability discarded
 by that definition. None represents Zhang--Paxton coefficient uncertainty,
@@ -198,63 +203,24 @@ model bias, Kp uncertainty, or full predictive uncertainty. The preferred
 collapse must be selected from the downstream DMSP comparison; this
 implementation does not choose it.
 
-Next: generate artifacts only when explicitly authorized, then compare all
-three variants in the Paper 1 consumer before selecting a product default.
+Next: compare all three variants in the consumer before selecting a product
+default.
 
 ## Portfolio impact
 
 - Central update needed: No
 - Changes: None
 - Sync summary: three explicit collapsed Zhang--Paxton variants are ready for
-  later artifact generation and comparison; no priority, deadline, or
-  production default changed.
-
-## Latest checkpoint: 46x46 Zhang--Paxton lookup tooling implemented
-
-The agreed detector-grid lookup design is implemented without running the
-901-layer generator. A 75-KB coordinate template freezes icBuilder grid
-`image_apex_130km_46x46_v1`, its provenance and SHA-256. The generator now has
-separate legacy/detector modes, skips full-model evaluation below 50 degrees,
-produces explicit full/collapsed fields, records verified interpolation error,
-validates all arrays and provenance, and atomically installs only a complete
-detector artifact.
-
-The loader preserves the legacy no-argument 36-by-36 result and requires
-explicit `grid_id` and `energy_variant` for the detector table. It rejects grid,
-shape, checksum, domain, provenance and nonfinite-data mismatches. Full output
-has `E0_full`, diagnostic `Q_full` and `full_valid`, with no `dE0`; collapsed
-output has its mean, MLAT spread, median and equatorward-boundary flag.
-
-The 0.1-hour collapsed profile was compared with direct collapse at 240 actual
-grid-MLT/Kp samples. Maximum errors are 0.001230 keV (mean), 0.000589 keV
-(spread) and 0.004835 keV (median); boundary flags had zero mismatches. The
-complete suite passes 102 tests and `git diff --check` passes.
-
-No detector lookup table was created. The user explicitly clarified that the
-implementation request did not authorize running the generator. Generation,
-artifact-level random-cell checks and the one-orbit detector-CS consumer smoke
-test remain pending.
-
-## Portfolio impact
-
-- Central update needed: No
-- Changes: None
-- Sync summary: 46x46 Zhang--Paxton lookup tooling and canonical coordinates
-  are implemented and tested; artifact generation and consumer integration are
-  pending, with no production selection or priority/deadline change.
+  direct consumer comparison; no priority, deadline, or production default
+  changed.
 
 ## Latest decision: retain the Zhang--Paxton 50-degree boundary
 
 The user confirmed 50 degrees MLAT as the hard equatorward limit. Do not
 extrapolate Zhang--Paxton below its validated high-latitude domain to force the
 0.05 mW m-2 selection interval to close. The interrupted 20-degree changes
-were removed, lookup generation stopped, and the existing 50--90-degree
-36-by-36 lookup remains byte-for-byte unchanged.
-
-The agreed follow-on design is documented in
-[[Zhang Paxton 46x46 Lookup Plan]]. It adapts the existing generator for the
-frozen detector-CS grid and stores distinct full and collapsed Zhang--Paxton
-energy fields without inventing full-model uncertainty or replacing WIC flux.
+were removed, and the maintained grid-independent collapse remains limited to
+50--90 degrees.
 
 ## Latest checkpoint: Hardy model plotting script added
 
@@ -539,17 +505,16 @@ uncertainty on every method-valid cell.
 
 ## Project state
 
-`icPhysics` now contains the crude shared calculation chain: Robinson,
-camera-response tables, SI12 proton correction, the R method, WIC-derived
-electron energy flux and uncertainty, E0--Fe covariance, Zhang--Paxton
-collapse, the bundled 8.4-MB lookup table, loader, and generator. Two public
-functions match the `PrecipitationImage` input/output boundary.
+`icPhysics` contains the shared calculation chain: Robinson, camera-response
+tables, SI12 proton correction, the R method, WIC-derived electron energy flux
+and uncertainty, E0--Fe covariance, and grid-independent Zhang--Paxton model
+and collapse calculations.
 
 SI12 proton correction is now the public `proton_correct_images()` step.
 `precipitation_from_ratio()` consumes corrected WIC/SI13 arrays and
-`precipitation_from_zhang_paxton()` consumes corrected WIC plus Kp and MLT.
-icBuilder calls correction once before method selection. The separated ratio
-path matches the legacy combined calculation in a frozen reference case.
+`precipitation_from_collapsed_zhang_paxton()` consumes corrected WIC plus Kp
+and arbitrary MLT arrays. icBuilder calls correction once before method
+selection.
 
 The public array-based `robinson_conductance()` entry point now supports the
 modular icBuilder Product-3 boundary and preserves the scalar equations and

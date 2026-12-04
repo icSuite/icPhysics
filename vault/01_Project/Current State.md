@@ -1,18 +1,32 @@
 # Current State
 
-Last reviewed: 2026-12-04 (Zhang--Paxton consolidation)
+Last reviewed: 2026-12-04 (fixed-grid Zhang--Paxton lookup removal)
 Consolidation commit: `aadbe14`, published on `main`
 Worktree state: Zhang--Paxton consolidation is committed and pushed;
 preserved unrelated research and project-memory changes remain in the worktree.
+
+## Fixed-grid Zhang--Paxton lookups removed
+
+The user confirmed that 46-by-46 products are dead and that 184-by-184 is the
+only product grid. icPhysics therefore no longer owns any fixed-grid lookup:
+the old 36-by-36 table, 46-by-46 detector table/template, loader, generator,
+export script, public lookup IDs, and lookup-backed precipitation wrapper were
+removed. No 184-by-184 table replaces them.
+
+The maintained boundary is grid-independent. `zhang_paxton()` evaluates local
+energy and flux on caller-supplied Kp/MLT/MLAT arrays;
+`collapse_zhang_paxton()` and `collapsed_zhang_paxton_q_weighted()` evaluate
+the latitude collapse at arbitrary MLT. Product-grid construction and the sole
+184-by-184 identity remain consumer responsibilities.
 
 ## Zhang--Paxton model consolidated into icPhysics
 
 icPhysics now owns the published Zhang--Paxton (2008) evaluator and coefficient
 transcription in separate `zhang_paxton_2008.py` and
 `zhang_paxton_coefficients.py` modules. IMAGE-specific latitude collapse and
-lookup behavior remain separate in `zhang_paxton_collapse.py` and
-`zhang_paxton_lookup.py`; IMAGE camera retrieval remains in `image.py`. The
-base `zhang_paxton()` evaluator and model-provenance constants are public.
+behavior remains separate in `zhang_paxton_collapse.py`; IMAGE camera retrieval
+remains in `image.py`. The base `zhang_paxton()` evaluator and model-provenance
+constants are public.
 
 The external `zhangpaxton2008` runtime dependency has been removed. Coefficient
 arrays, scalar outputs, clipping behavior, and a 7-by-7-by-6 Kp/MLT/MLAT grid
@@ -33,7 +47,8 @@ archival is explicitly approved.
 
 `collapsed_zhang_paxton_q_weighted()` now evaluates the 50--90-degree,
 Q-weighted latitude collapse efficiently at arbitrary detector MLT. It rounds
-Kp to the lookup convention, caches periodic 0.1-hour profiles, and returns
+Kp to the supported hundredth-step evaluation convention, caches periodic
+0.1-hour profiles, and returns
 both energy and the Q-weighted within-slice RMS spread.
 
 `precipitation_from_collapsed_zhang_paxton()` combines this energy with
@@ -104,7 +119,7 @@ Collapsed MLT profiles are repeated over latitude only for polar display. All
 energy panels share one range and all four conductance panels share another.
 
 Kp 0 and 9 12-panel smoke figures rendered successfully with the standard
-0.01-degree collapse grid. No lookup table was read, generated or modified.
+0.01-degree collapse grid. No product-grid artifact was read or generated.
 
 ## Three Zhang--Paxton collapse methods implemented
 
@@ -115,31 +130,10 @@ all three. The conductance-equivalent method also returns effective Q and uses
 area-times-sqrt(Q) for its RMS local-energy deviation about effective E0.
 These spreads are not predictive/model uncertainties.
 
-Both generator modes and the detector schema can write all three methods.
-Loaders expose explicit `area_mean`, `q_weighted`, and
-`conductance_effective` variants, reject mismatched/ambiguous fields, and
-retain the old legacy and `collapsed` area-mean APIs. Synthetic and loader
-fixture tests plus the complete suite pass: 108 tests.
-
-No lookup-generation function or CLI was run and no NetCDF lookup/template
-artifact was changed during this checkpoint. Existing live lookup artifacts
-remain separate concurrent/recent work; consumer selection and scientific
-comparison of the three methods are still pending.
-
-## Detector-grid Zhang--Paxton lookup tooling implemented
-
-The 46-by-46 plan is implemented in code: canonical checksummed coordinates,
-separate legacy/detector generator modes, full and collapsed detector fields,
-atomic detector writing, explicit grid/model loader selection and focused
-validation tests. The full model evaluates only the 1,747 cells inside
-50--90 degrees and supplies no invented uncertainty. The collapsed model uses
-a verified periodic 0.1-hour MLT profile; maximum checked errors are 0.001230
-keV for mean, 0.000589 keV for spread and 0.004835 keV for median.
-
-The legacy 36-by-36 API and frozen values remain passing. The complete suite
-passes 102 tests. No 901-layer detector lookup was generated, and no consumer
-or production default changed. A detector-CS orbit smoke test therefore remains
-pending. See [[Zhang Paxton 46x46 Lookup Plan]] for the schema and evidence.
+The public collapse result exposes all three methods directly, without a
+product-grid schema or generated table. Synthetic tests cover their formulas,
+weighting centers, selection behavior, and Robinson round trips. Consumer
+selection and scientific comparison of the three methods remain separate.
 
 ## Zhang--Paxton latitude boundary retained
 
@@ -147,13 +141,8 @@ Confirmed: 50 degrees MLAT remains the hard equatorward limit for the
 Zhang--Paxton collapse. A bounded diagnostic found that extending to 40
 degrees did not close every thresholded interval and that closure at 20
 degrees would require unsupported low-latitude extrapolation. The partial
-20-degree source/test changes were removed and lookup generation was stopped;
-the existing 50--90-degree, fixed 36-by-36 lookup was not modified.
-
-The implementation requirements for a separate 46-by-46 detector-grid lookup
-are recorded in [[Zhang Paxton 46x46 Lookup Plan]]. It will carry both local
-full-model energy and an explicitly named collapsed energy/spread/median while
-preserving the legacy 36-by-36 artifact.
+20-degree source/test changes were removed. The maintained grid-independent
+collapse continues to evaluate only 50--90 degrees MLAT.
 
 ## Hardy model plotting script added
 
@@ -365,8 +354,7 @@ method-valid cell.
 The crude shared-physics implementation is in place. Alongside Robinson, the
 package now contains the copied IMAGE response tables, SI12 proton correction,
 WIC/SI13 ratio method, WIC energy-flux conversion, uncertainty and E0--Fe
-covariance, Zhang--Paxton collapse, bundled lookup table, loader, and lookup
-generator.
+covariance, and grid-independent Zhang--Paxton collapse and sampling.
 
 The full Hardy et al. (1991) Table 1 is transcribed in
 `hardy_coefficients.py`, and `hardy.py` now implements the published Fourier,
@@ -386,9 +374,9 @@ arrays; SI12 still supplies the event-specific proton flux.
 
 `proton_correct_images()` now exposes SI12-based proton correction separately.
 `precipitation_from_ratio()` accepts corrected WIC/SI13 arrays, while
-`precipitation_from_zhang_paxton()` accepts corrected WIC plus Kp and MLT.
-icBuilder performs correction once before selecting either precipitation
-method. A frozen scalar comparison matches the legacy combined ratio routine.
+`precipitation_from_collapsed_zhang_paxton()` accepts corrected WIC plus Kp
+and arbitrary MLT arrays. icBuilder performs correction once before selecting
+either precipitation method.
 
 `robinson_conductance()` is the array entry point for Product 3. It returns
 Hall/Pedersen conductance and propagated uncertainty, including the established
@@ -396,8 +384,8 @@ one-sided uncertainty at zero energy flux.
 
 Zhang--Paxton ownership was consolidated into icPhysics on 2026-12-04. The
 package owns the published base-model transcription, latitude collapse,
-uncertainty and sampling, lookup generation, bundled lookup file, and loader.
-icBuilder consumes those APIs without importing the standalone package.
+uncertainty and sampling. Consumers evaluate these grid-independent APIs
+without importing the standalone package.
 
 ## Confirmed boundary
 
