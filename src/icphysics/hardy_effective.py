@@ -14,9 +14,9 @@ import numpy as np
 
 from .hardy_conductance import (
     HARDY_EFFECTIVE_MINIMUM_ENERGY_KEV,
-    _inverse_robinson_conductance,
     hardy_robinson_effective_precipitation,
 )
+from .robinson import robinson_effective_precipitation
 from .zhang_paxton_collapse import (
     DEFAULT_MLAT_STEP_DEGREES,
     latitude_cell_area_weights,
@@ -135,9 +135,12 @@ def collapse_hardy_effective_slice(
     selected_area_sum = selected_area.sum()
     collapsed_hall = float(np.average(hall_conductance[selected], weights=selected_area))
     collapsed_pedersen = float(np.average(pedersen_conductance[selected], weights=selected_area))
-    energy, flux, invertible = _inverse_robinson_conductance(
+    effective = robinson_effective_precipitation(
         collapsed_hall, collapsed_pedersen
     )
+    energy = effective["effective_energy"]
+    flux = effective["effective_energy_flux"]
+    invertible = effective["invertible"]
     energy = float(energy)
     flux = float(flux)
     collapsed_valid = bool(

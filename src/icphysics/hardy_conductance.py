@@ -13,6 +13,8 @@ from importlib.resources import files
 
 import numpy as np
 
+from .robinson import robinson_effective_precipitation
+
 
 HARDY_CONDUCTANCE_MODEL_DOI = "10.1029/JA092iA11p12275"
 HARDY_CONDUCTANCE_COEFFICIENT_VERSION = "hardy1987-tables6-7-v1"
@@ -167,35 +169,6 @@ def hardy_conductance(kp, mlt, mlat):
     return result
 
 
-def _inverse_robinson_conductance(hall_conductance, pedersen_conductance):
-    """Invert positive finite Hall/Pedersen pairs through Robinson."""
-
-    hall_conductance, pedersen_conductance = np.broadcast_arrays(
-        np.asarray(hall_conductance, dtype=float),
-        np.asarray(pedersen_conductance, dtype=float),
-    )
-    invertible = (
-        np.isfinite(hall_conductance)
-        & np.isfinite(pedersen_conductance)
-        & (hall_conductance > 0)
-        & (pedersen_conductance > 0)
-    )
-
-    effective_energy = np.full(hall_conductance.shape, np.nan)
-    effective_energy[invertible] = (
-        hall_conductance[invertible]
-        / (0.45 * pedersen_conductance[invertible])
-    ) ** (1 / 0.85)
-
-    effective_energy_flux = np.full(hall_conductance.shape, np.nan)
-    effective_energy_flux[invertible] = (
-        pedersen_conductance[invertible]
-        * (16 + effective_energy[invertible]**2)
-        / (40 * effective_energy[invertible])
-    ) ** 2
-    return effective_energy, effective_energy_flux, invertible
-
-
 def hardy_robinson_effective_precipitation(kp, mlt, mlat):
     """Return Robinson-effective precipitation for native Hardy conductance.
 
@@ -219,11 +192,12 @@ def hardy_robinson_effective_precipitation(kp, mlt, mlat):
     conductance, background = _evaluate_hardy_conductance(kp, mlt, mlat)
     hall_conductance = conductance["hall"]
     pedersen_conductance = conductance["pedersen"]
-    effective_energy, effective_energy_flux, invertible = (
-        _inverse_robinson_conductance(
-            hall_conductance, pedersen_conductance
-        )
+    effective = robinson_effective_precipitation(
+        hall_conductance, pedersen_conductance
     )
+    effective_energy = effective["effective_energy"]
+    effective_energy_flux = effective["effective_energy_flux"]
+    invertible = effective["invertible"]
 
     valid = invertible
     valid &= ~background["hall"] & ~background["pedersen"]

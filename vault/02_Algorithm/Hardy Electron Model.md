@@ -1,7 +1,7 @@
 # Hardy Electron Model
 
-Last reviewed: 2026-10-11
-Status: Optional numerical API implemented and independently audited.
+Last reviewed: 2026-11-02
+Status: Optional precipitation, direct conductance, Robinson-effective and collapsed-effective APIs implemented and independently checked.
 
 ## Sources and energy definition
 
@@ -77,3 +77,97 @@ products and added an uncalibrated Hardy particle-comparison option.
 These are numerical/integration gates. Spatial empirical validation,
 corrected-geomagnetic versus Modified Apex sensitivity, out-of-response-domain
 behavior and predictive uncertainty remain open. No default model changed.
+
+## Direct Hardy Hall and Pedersen conductance
+
+`hardy_conductance(kp, mlt, mlat)` implements the paper's independent Tables
+6--7 linear-conductance Epstein--Fourier fits. It returns auroral-electron Hall
+and Pedersen conductance in siemens and is scientifically distinct from applying
+Robinson to the full-spectrum mean energy above. Solar-EUV conductance and
+predictive model uncertainty are excluded.
+
+The evaluator uses equation 4 with the same stable log transition and
+`n*pi*MLT/12` Fourier normalization as the electron evaluator. The published
+background rules are 0 S equatorward and 0.55 S poleward of each fitted peak.
+Inputs use northern corrected geomagnetic latitude 50--90 degrees; MLT wraps,
+finite Kp clips 0--6, and invalid/masked inputs return NaN. Fractional Kp
+linearly interpolates the evaluated conductances. That interpolation is an
+explicit package convention because the source publishes integer-Kp states.
+
+All 728 coefficients were checked against the supplied PDF and the established
+local independent transcription. A separate scalar equation implementation
+agrees over all seven Kp states, six MLT sectors and five latitudes. Published
+midnight/noon source-map maxima are reproduced within the expected difference
+between the functional fit and smoothed binned maps. The full package suite has
+83 passing tests, and a built wheel contains both coefficient tables.
+
+## Robinson-effective Hardy precipitation
+
+`hardy_robinson_effective_precipitation(kp, mlt, mlat)` evaluates the native
+Hardy conductance model and applies the exact inverse Robinson relations:
+
+```text
+E_effective = [Hall / (0.45 Pedersen)]^(1/0.85)
+Q_effective = [Pedersen (16 + E_effective^2) / (40 E_effective)]^2
+```
+
+Energy is in keV and energy flux is in mW m-2. Reapplying Robinson exactly
+recovers both native conductances wherever the result is valid. The inverse is
+useful as a conductance-consistent Hardy energy model, but it is not the
+published full-spectrum energy or a reconstruction of the unpublished moments
+after Hardy's approximately 500-eV cutoff. Independent smoothing and fitting
+of Hall and Pedersen further prevent that interpretation.
+
+The evaluator retains raw inverse values for diagnostics wherever both
+conductances are positive and finite. Validity additionally requires energy
+>=0.5 keV and rejects locations where either conductance was replaced by the
+published 0-S equatorward or 0.55-S poleward background. Background use is
+tracked at the clipping operation. Fractional Kp is conservative: every
+integer endpoint with nonzero interpolation weight must come from the fitted
+profile for both conductances. The shared physics API deliberately adds no
+upper-energy or energy-flux threshold; consumers own those analysis choices.
+
+Confirmed 2026-11-02: the plotting grid (0.1-hour MLT, 0.25-degree MLAT
+cell centres) exposes near-zero Pedersen fits with finite Hall conductance
+at every integer Kp. The inverse diverges as Pedersen approaches zero; these
+cells can still pass `valid` just before background clipping. Median valid
+energies are 3.39--4.78 keV across Kp, whereas maxima are 5.10e3--1.20e6 keV.
+Only 1--16 cells per Kp exceed 1000 keV out of 9615--17367 valid cells.
+For example, Kp 4, MLT 14.15, MLAT 61.125 gives Hall 1.89212 S and
+Pedersen 2.86367e-5 S, hence 1.19841e6 keV. The adjacent equatorward
+cell has Pedersen clipped to zero. Reapplying Robinson recovers the original
+conductances: this is a singular ratio of independently fitted profiles,
+not a keV/eV conversion error. `valid` does not guarantee a physically
+plausible precipitation energy. Linear plot autoscaling is dominated by
+these isolated spikes. The user subsequently selected a 25-keV display cap
+for this panel in `plot_hardy_models.py`; the scientific API retains raw
+energies and its existing validity policy.
+The existing collapsed model remains 1.99--20.51 keV on a 7-Kp by
+48-MLT check because it inverts averaged conductances rather than averaging
+the divergent local energies.
+
+## Collapsed Robinson-effective Hardy energy
+
+`collapse_hardy_robinson_effective(kp, mlt)` evaluates the local effective
+model at 0.01-degree MLAT cell centres from 50 to 90 degrees by default. It
+locates the maximum Pedersen conductance among locally valid cells and selects
+only the contiguous valid interval containing that peak. Consequently, gaps
+caused by a background, noninvertible conductance or sub-0.5-keV local inverse
+separate rather than join latitude regions.
+
+Hall and Pedersen conductance are each averaged with exact spherical strip
+weights proportional to `sin(latitude_upper)-sin(latitude_lower)`. The
+representative energy and flux are the inverse Robinson solution of those two
+collapsed conductances. Local energies are never averaged. This causes the
+Hall/Pedersen ratio of strong-conductance cells to control the result and makes
+the collapse robust to extreme effective-energy values beside fitted-profile
+boundaries. No upper-energy or flux selection is introduced.
+
+The diagnostic API returns the representative pair, collapsed conductances,
+peak and selected MLAT limits, selected relative area/cell count and explicit
+valid, empty and sampling-boundary flags. Restricted grids expose contact with
+their equatorward or poleward limit; they do not extrapolate. The convenience
+`collapsed_hardy_robinson_effective_energy()` caches profiles sampled every
+0.05 MLT hour by default and interpolates periodically across 0/24 MLT. The
+0.01-degree and 0.05-hour defaults follow the established consumer collapse
+resolution and are explicit API parameters.

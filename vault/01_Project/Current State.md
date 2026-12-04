@@ -43,6 +43,62 @@ review and commit the bounded icBuilder migration. The clean standalone
 repository is retained as historical validation evidence until its remote
 archival is explicitly approved.
 
+## Galand--Richmond proton conductance implemented
+
+`galand_richmond_proton_conductance()` implements the published equations
+14--15 for proton-produced Pedersen and Hall conductance. Inputs are Maxwellian
+mean proton energy [keV], proton energy flux [mW m-2] and caller-supplied
+magnetic-field magnitude at 110 km [microtesla], with the paper's 54-microtesla
+reference field. The 2--40-keV energy domain is enforced without clipping;
+masked, nonfinite and nonphysical inputs remain unavailable, while valid zero
+flux returns exact zero. NumPy inputs broadcast over ensemble and map axes.
+
+The API produces proton-only conductance. It documents the paper's later
+channel-wise root-sum-square approximation for combining separately calculated
+electron and proton contributions, but does not implement Hardy, SI12 or CVAE
+orchestration. Independent literal-equation, scalar, domain, masking and
+broadcast tests pass; the complete icPhysics suite passes 149 tests.
+
+Next: a consumer may supply proton precipitation and a historical 110-km field,
+then combine electron and proton Hall/Pedersen channels explicitly. No consumer
+integration or production default has changed.
+
+## IMAGE ratio retrieval vectorized
+
+`precipitation_from_ratio()` now evaluates blocks of 65,536 pixels with NumPy
+instead of looping over every pixel in Python. On the complete 267-frame,
+256-by-256 detector orbit 0110, the ratio stage fell from 171.484 seconds to
+0.518 seconds. E0, Fe and R are bit-for-bit identical to the former scalar
+implementation. Uncertainty outputs differ only by vectorized floating-point
+rounding, with maximum relative difference 4.12e-16.
+
+The complete icPhysics suite passes 140 tests. The focused icBuilder detector
+Product-2 suite passes 26 tests, and the full local Product-2 constructor now
+takes 22.605 seconds before writing. No equation, threshold, mask or public API
+changed.
+
+## FAST angularly integrated spectrum conductance interface implemented
+
+`conductance_from_differential_number_flux()` now accepts a caller-prepared,
+pitch-angle-integrated and loss-surface-projected differential number flux plus
+explicit eV channel widths. It applies no angular factor. Both this interface
+and the established directional-energy-flux interface route through one
+per-channel-number-flux Rees calculation. Frozen ordinary, batched, descending
+and uncertainty cases show zero absolute and relative change in the established
+interface; the conversion-identity P/H comparison is also exact for the
+reported synthetic case.
+
+`robinson_effective_precipitation()` is now the public generic inverse for
+positive finite Hall/Pedersen pairs. Hardy local and collapsed effective
+calculations use it without changing Hardy-specific backgrounds, support or
+0.5-keV validity behavior. A 899-point forward/inverse grid has maximum
+absolute errors of 8.53e-14 keV and 1.25e-12 mW m-2. The complete suite passes
+138 tests and `git diff --check` passes.
+
+Next: icBuilder may prepare FAST loss-cone-integrated spectra and call these
+APIs. FAST file handling, pitch-angle integration, field-line mapping and
+product I/O remain outside icPhysics.
+
 ## Flux-weighted collapsed Zhang--Paxton orbit evaluator added
 
 `collapsed_zhang_paxton_q_weighted()` now evaluates the 50--90-degree,

@@ -28,6 +28,110 @@ coefficient and output parity with the standalone implementation is required.
 This decision supersedes the 2026-08-10 decision to retain the standalone
 package as model authority.
 
+## 2026-11-04 — Accept prepared angularly integrated FAST spectra
+
+**Confirmed by the user:** implement the FAST angularly integrated spectrum
+conductance plan. The public API accepts prepared differential number flux and
+instrument channel widths, performs no additional angular integration, and
+uses the same legacy Rees machinery as the existing DMSP-facing interface.
+
+**Implementation choices:** one private per-channel-number-flux core owns the
+shared scientific calculation. The established directional-energy-flux API
+retains its midpoint widths and `pi` conversion exactly. A public generic
+inverse Robinson function owns the conductance-equivalent algebra; Hardy adds
+its background and 0.5-keV validity policy only after that inverse. FAST data
+access, loss-cone construction, mapping, coordinates and products remain in
+icBuilder.
+
+## 2026-11-02 — Implement Fang 2025 as an optional conductance API
+
+**Confirmed by the user:** implement the approved Fang 2025 conductance plan
+using the supplied article. The shared API now evaluates the published
+electron-impact Hall/Pedersen equations from prepared average energy, energy
+flux and 150-km field magnitude. The 1-keV operational floor remains explicit,
+values above 20 keV remain unavailable, and Robinson/default consumers remain
+unchanged pending comparison.
+
+**Implementation choices:** keep nominal and first-order uncertainty in
+separate public functions; propagate energy--flux covariance and shared-input
+P/H covariance analytically; expose a strict lower-energy rejection policy for
+the domain-only cohort; flag first-order uncertainty that straddles the 1-keV
+floor. Coordinate conversion, IGRF, I/O and consumer orchestration stay out of
+icPhysics.
+
+## 2026-11-02 — Plan Fang 2025 as the modern electron-conductance alternative
+
+**Confirmed by the user:** Add a documented icPhysics implementation plan for
+Fang's 2025 Maxwellian electron Hall/Pedersen parameterization. icBuilder will
+supply IGRF magnitude at 150 km. Positive cZP energies below 1 keV will use an
+explicit 1-keV operational floor with a preserved clipping flag; values above
+20 keV will not be silently clipped or extrapolated. Validation must retain a
+domain-only cohort alongside the operational result.
+
+**Boundary:** This checkpoint records the design only. It does not implement
+the equations, calculate IGRF, alter Robinson, or change a production default.
+
+## 2026-11-02 — Retain three Zhang--Paxton collapse definitions
+
+**Confirmed by the user:** implement and compare spherical-area mean,
+spherical-area-times-Q mean, and Robinson-conductance-equivalent MLAT
+collapses, each over the existing contiguous Q > 0.05 mW m-2 interval within
+50--90 degrees MLAT. Integrate all three into lookup generation without
+running the generator.
+
+**Implementation choices:** define each dE0 as structural MLAT spread discarded
+by its own collapse, not coefficient or predictive uncertainty. The area and
+Q-weighted methods use matching weighted RMS deviation about their means. The
+conductance-equivalent method area-averages local Robinson Hall/Pedersen,
+inverse-Robinson recovers effective E0/Q, and uses area-times-sqrt(Q)-weighted
+RMS local-E0 deviation about E0 effective. Preserve historical collapsed field
+names and loader selection as exact area-mean aliases while adding explicit,
+unambiguous variant names.
+
+## 2026-11-02 — Keep Zhang--Paxton collapse within 50--90 degrees MLAT
+
+**Confirmed by the user:** 50 degrees MLAT is the hard equatorward limit for
+the Zhang--Paxton collapse. Do not evaluate the empirical model below its
+validated high-latitude domain merely to close the flux-threshold interval.
+The interrupted 20-degree experiment and lookup regeneration were discarded;
+the existing fixed-grid lookup remains unchanged.
+
+## 2026-10-30 — Collapse Hardy effective energy through conductances
+
+**Confirmed by the user:** add an MLAT-collapsed version of the preferred
+Hardy Robinson-effective energy model for IMAGE use.
+
+**Implementation choices:** choose the contiguous locally valid interval
+around the Pedersen-conductance peak, spherical-area average Hall and Pedersen
+there, and invert that pair. Do not average local effective energies, apply a
+flux threshold, bridge invalid gaps, or extrapolate at the latitude limits.
+Expose full selection/boundary diagnostics and a cached periodic-MLT energy
+evaluator. Retain the existing full-spectrum collapse unchanged as a separate
+diagnostic in its consumer repository.
+
+## 2026-10-30 — Add conductance-consistent Hardy effective precipitation
+
+**Confirmed by the user:** use inverse Robinson on the native Hardy Hall and
+Pedersen conductance fits as the preferred Hardy electron-energy model for
+conductance work. Retain the existing published full-spectrum Hardy energy and
+flux API as a scientifically distinct product.
+
+**Implementation choices:** expose raw effective energy/flux and an explicit
+validity mask; reject Hardy's published conductance backgrounds and inverse
+energies below the approximately 0.5-keV source cutoff without clipping raw
+values. For fractional Kp, require all contributing integer endpoints to be
+profile-based. Leave upper-energy and flux thresholds to consumers. Describe
+the result as Robinson-effective rather than as the original cutoff moments.
+
+## 2026-10-30 — Implement direct Hardy conductance fits
+
+**Confirmed by the user:** implement the Hardy Hall and Pedersen conductance
+model. The public `hardy_conductance(kp, mlt, mlat)` API evaluates the 1987
+Tables 6--7 fits directly, rather than applying Robinson to Hardy's
+full-spectrum mean energy. It returns auroral electron conductance only; solar
+EUV and unsupported predictive uncertainty are excluded. Fractional Kp uses
+linear interpolation of evaluated conductance as an explicit package convention.
+
 Last reviewed: 2026-10-12
 
 ## 2026-10-12 — Integrate spectrum and measurement uncertainty into main

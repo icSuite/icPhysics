@@ -55,6 +55,99 @@ explicitly approved.
 - Sync summary: consumers no longer require the standalone package; no
   scientific output or production default changed.
 
+## Latest checkpoint: Galand--Richmond proton conductance is ready
+
+The public `galand_richmond_proton_conductance(mean_energy, energy_flux,
+magnetic_field)` API implements Galand and Richmond (2001), equations 14--15.
+It accepts Maxwellian mean proton energy [keV], energy flux [mW m-2] and a
+caller-prepared 110-km magnetic-field magnitude [microtesla]. It uses the
+paper's 54-microtesla reference field and separate -1.45 Pedersen and -1.90
+Hall field exponents. The 2--40-keV domain is strict and unclipped; zero flux is
+valid, and masked, nonfinite or nonphysical inputs produce unavailable output.
+
+The implementation broadcasts over map and ensemble dimensions and returns the
+same P/H/valid/domain diagnostic convention as the other parameterizations.
+Tests independently reproduce the literal published equations and cover scalar
+checkpoints, batched broadcasting, exact zero flux, inclusive energy bounds,
+invalid energy/flux/field, masked and nonfinite data, and incompatible shapes.
+`conda run -n tConductance pytest -q` passes all 149 tests.
+
+Next: connect a consumer only after it can supply member-matched proton mean
+energy, energy flux and historical magnetic-field magnitude at 110 km. Combine
+electron and proton Hall and Pedersen contributions separately with the paper's
+root-sum-square approximation. No Hardy/SI12/CVAE orchestration or default was
+added here.
+
+## Portfolio impact
+
+- Central update needed: Yes
+- Changes: the exact shared proton-conductance calculation is now available;
+  consumer integration remains separate.
+- Sync summary: icAnalyzer may now plan a bounded SI12/Hardy consumer route,
+  but must supply the inputs and perform member-wise channel combination.
+
+## Latest checkpoint: IMAGE ratio retrieval vectorized
+
+`precipitation_from_ratio()` now preserves the scalar calculation while
+processing 65,536-pixel NumPy blocks. Complete local orbit 0110 timing improved
+from 171.484 seconds to 0.518 seconds for this stage, a 331-fold speedup. E0,
+Fe and R match bit-for-bit; dR, dE0 and dFe have at most 4.12e-16 relative
+difference from vectorized floating-point evaluation.
+
+The complete icPhysics suite passes 140 tests and the focused icBuilder
+Product-2 suite passes 26 tests. The complete local Product-2 constructor takes
+22.605 seconds before output writing. No scientific equation, support rule,
+threshold, public API or production default changed.
+
+Next: deploy this icPhysics change with icBuilder before continuing the IMAGE-
+ratio Product-2 corpus. Loading and NetCDF writing are now the remaining large
+per-orbit costs.
+
+## Portfolio impact
+
+- Central update needed: No
+- Changes: numerical behavior is preserved; only runtime changed.
+- Sync summary: install the updated icPhysics checkout on the server before
+  restarting IMAGE-ratio Product 2.
+
+## Latest checkpoint: FAST prepared-spectrum conductance API is ready
+
+The public `conductance_from_differential_number_flux(energy_keV,
+differential_number_flux, energy_bin_width_ev, magnetic_field_nt, atmosphere,
+*, altitude_samples=500, differential_number_flux_std=None)` accepts an
+angularly integrated, loss-surface-projected incident electron spectrum in
+cm^-2 s^-1 eV^-1 and caller-supplied eV channel widths. It performs no
+pitch-angle or `pi` integration. It shares the complete Rees deposition,
+ionization, conductivity, height-integration and uncertainty core with the
+established `conductance_from_spectrum()` interface.
+
+The public `robinson_effective_precipitation(hall_conductance,
+pedersen_conductance)` returns Robinson-equivalent energy, energy flux and an
+invertibility flag without clipping or Hardy-specific validity rules. Both
+Hardy effective paths now use this generic inverse while retaining their
+existing post-processing.
+
+Verification: `conda run -n tConductance pytest -q` passes 138 tests. Frozen
+legacy ordinary/batched/descending/uncertainty comparisons have maximum
+absolute and relative difference 0. The synthetic old/new conversion-identity
+P/H comparison also has maximum absolute and relative difference 0. A
+31-by-29 Robinson round-trip grid has maximum absolute errors 8.53e-14 keV and
+1.25e-12 mW m-2. Existing Hardy parity tests pass, and `git diff --check`
+passes.
+
+Next: implement the FAST preparation workflow in icBuilder. Loss-cone and
+pitch-angle integration, field-line mapping, CDF/orbit handling and products
+remain consumer responsibilities.
+
+## Portfolio impact
+
+- Central update needed: Yes
+- Changes: icPhysics now provides the verified prepared FAST spectrum and
+  generic inverse-Robinson APIs needed by the bounded icBuilder FAST route.
+- Sync summary: shared physics is ready; consumer-side FAST spectrum
+  preparation and integration remain pending, with no production default
+  changed.
+
 ## Latest checkpoint: cZP detector Product-2 route is ready
 
 The public `collapsed_zhang_paxton_q_weighted(kp, mlt)` API evaluates the
