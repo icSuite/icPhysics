@@ -418,8 +418,9 @@ def collapsed_zhang_paxton_q_weighted(
 
     The returned ``energy_spread`` is the Q-weighted RMS latitude variation
     discarded by the collapse. It is structural spread, not predictive model
-    uncertainty. Kp is rounded to the nearest hundredth to match the lookup
-    tables and periodic MLT profiles are cached for efficient orbit use.
+    uncertainty. Kp is rounded to the nearest hundredth as the explicit
+    evaluation policy, and periodic MLT profiles are cached for efficient
+    orbit use.
     """
 
     if not np.isfinite(mlt_step) or mlt_step <= 0 or mlt_step > 24:

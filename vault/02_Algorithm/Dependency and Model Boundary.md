@@ -33,8 +33,7 @@ project.
 - exposes explicit units, uncertainty inputs, masks, and array behavior;
 - contains no orbit or file-product knowledge.
 - owns the published Zhang--Paxton equations and coefficient transcription,
-  plus the collapse, uncertainty/sampling, lookup generation, bundled lookup
-  file, and lookup loader;
+  plus grid-independent collapse and uncertainty/sampling;
 
 The standalone `ZhangPaxton2008` implementation was consolidated here after
 exact coefficient and numerical parity checks. Consumers should import the
@@ -59,6 +58,6 @@ separate scientific tasks after equivalence is established.
 1. Robinson Hall/Pedersen forward calculation and uncertainty.
 2. Camera response and SI12-based proton correction.
 3. R-method energy and flux calculation.
-4. Zhang--Paxton collapse/lookup boundary.
+4. Zhang--Paxton grid-independent collapse boundary.
 5. Probabilistic E0 sampling after its interpretation is scientifically
    accepted.

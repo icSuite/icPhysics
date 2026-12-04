@@ -18,7 +18,7 @@ The crude precipitation API is also available:
 
 ```python
 from icphysics import precipitation_from_ratio
-from icphysics import precipitation_from_zhang_paxton
+from icphysics import precipitation_from_collapsed_zhang_paxton
 ```
 
 ## Fang 2025 electron conductance
@@ -93,10 +93,9 @@ mean_energy, energy_flux = zhang_paxton(kp, mlt, mlat)
 ```
 
 The separate `zhang_paxton_collapse.py` module contains the IMAGE-specific
-latitude collapse and legacy bundled 36-by-36 Kp lookup. The lookup generator
-also supports the frozen 46-by-46 detector grid without depending on icBuilder
-at runtime. Its coordinate template is versioned in icPhysics; the 901-layer
-detector lookup is generated separately when needed.
+latitude collapse. Both the base model and collapse accept ordinary NumPy
+arrays, so callers evaluate them directly on the current grid rather than
+using a grid-specific lookup table.
 
 For arbitrary detector MLT, the cached flux-weighted collapsed evaluator and
 its corrected-WIC precipitation wrapper are available directly:
@@ -117,61 +116,10 @@ The returned energy spread and precipitation `dE0` are the Q-weighted RMS
 MLAT variation discarded by the collapse. They are not predictive model
 uncertainty.
 
-The legacy call remains unchanged:
-
-```python
-legacy = load_zhang_paxton_lookup(kp)
-```
-
-The detector lookup requires explicit grid and energy selections:
-
-```python
-from icphysics import (
-    load_zhang_paxton_lookup,
-    ZHANG_PAXTON_DETECTOR_GRID_ID,
-)
-
-full = load_zhang_paxton_lookup(
-    kp,
-    grid_id=ZHANG_PAXTON_DETECTOR_GRID_ID,
-    energy_variant="full",
-)
-area_mean = load_zhang_paxton_lookup(
-    kp,
-    grid_id=ZHANG_PAXTON_DETECTOR_GRID_ID,
-    energy_variant="area_mean",
-)
-q_weighted = load_zhang_paxton_lookup(
-    kp,
-    grid_id=ZHANG_PAXTON_DETECTOR_GRID_ID,
-    energy_variant="q_weighted",
-)
-conductance_effective = load_zhang_paxton_lookup(
-    kp,
-    grid_id=ZHANG_PAXTON_DETECTOR_GRID_ID,
-    energy_variant="conductance_effective",
-)
-```
-
-The full result supplies `E0_full`, `Q_full` and `full_valid`, without an
-invented energy uncertainty. The three collapsed variants all use the same
-contiguous `Q > 0.05 mW m-2` interval around the flux peak between 50 and 90
-degrees MLAT:
-
-- `area_mean` supplies `E0_area_mean`, `dE0_area_mean`, and
-  `E0_area_median` using spherical area weights.
-- `q_weighted` supplies `E0_q_weighted` and `dE0_q_weighted` using spherical
-  area times local Q.
-- `conductance_effective` supplies `E0_conductance_effective` and
-  `Q_conductance_effective` by area-averaging local Robinson Hall/Pedersen
-  conductance and inverting the pair. `dE0_conductance_effective` is the
-  area-times-sqrt(Q)-weighted RMS local-energy deviation about that effective
-  energy.
-
-Every collapsed `dE0` is a structural MLAT spread discarded by its collapse,
-not coefficient, measurement, or predictive uncertainty. The old
-`energy_variant="collapsed"` detector API and the no-keyword 36-by-36 loader
-remain aliases for the area-mean fields.
+`collapse_zhang_paxton()` also exposes the area-mean, Q-weighted, and
+conductance-equivalent collapse diagnostics. Every collapsed energy spread is
+discarded MLAT structure, not coefficient, measurement, or predictive
+uncertainty.
 
 The Hardy et al. (1991) statistical ion-precipitation model is available as a
 separate pure-array calculation:

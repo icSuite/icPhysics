@@ -23,7 +23,7 @@ icBuilder's heavy pipeline dependencies from propagating into icAnalyzer.
 - IMAGE camera-response and SI12 proton-correction calculations;
 - WIC/SI13 ratio-based electron energy and flux;
 - the published Zhang--Paxton (2008) model and coefficients, plus the
-  IMAGE-specific collapsed estimate, lookup, and sampling definition;
+  grid-independent IMAGE collapsed estimate and sampling definition;
 - Robinson Hall/Pedersen conductance and uncertainty propagation;
 - simple public array-based APIs and numerical reference tests.
 

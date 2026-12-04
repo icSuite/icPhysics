@@ -13,7 +13,6 @@ from .image import (
     precipitation_from_collapsed_hardy_effective,
     precipitation_from_collapsed_zhang_paxton,
     ELECTRON_RESPONSE_ENERGY_RANGE,
-    precipitation_from_zhang_paxton,
     proton_correct_images,
 )
 from .zhang_paxton_2008 import (
@@ -26,11 +25,6 @@ from .zhang_paxton_collapse import (
     collapse_zhang_paxton,
     collapsed_zhang_paxton_q_weighted,
     DEFAULT_COLLAPSED_MLT_STEP_HOURS,
-)
-from .zhang_paxton_lookup import (
-    load_zhang_paxton_lookup,
-    DETECTOR_GRID_ID as ZHANG_PAXTON_DETECTOR_GRID_ID,
-    LEGACY_GRID_ID as ZHANG_PAXTON_LEGACY_GRID_ID,
 )
 from .hardy import (
     hardy_ion_precipitation,
@@ -76,16 +70,15 @@ from .galand_richmond import (
 __all__ = [
     "ped", "hall", "peduncertainty", "halluncertainty",
     "robinson_conductance", "robinson_effective_precipitation",
-    "precipitation_from_ratio", "precipitation_from_zhang_paxton",
+    "precipitation_from_ratio",
     "proton_correct_images", "PROTON_RESPONSE_ENERGY_RANGE",
     "PROTON_CORRECTION_UNCERTAINTY_MODES",
     "zhang_paxton", "ZHANG_PAXTON_MODEL_DOI",
     "ZHANG_PAXTON_COEFFICIENT_VERSION",
     "ZHANG_PAXTON_IMPLEMENTATION_VERSION",
-    "collapse_zhang_paxton", "load_zhang_paxton_lookup",
+    "collapse_zhang_paxton",
     "collapsed_zhang_paxton_q_weighted",
     "DEFAULT_COLLAPSED_MLT_STEP_HOURS",
-    "ZHANG_PAXTON_DETECTOR_GRID_ID", "ZHANG_PAXTON_LEGACY_GRID_ID",
     "hardy_ion_precipitation", "collapsed_hardy_ion_energy_flux_weighted",
     "HARDY_ION_LATITUDE_RANGE_DEGREES",
     "DEFAULT_COLLAPSED_HARDY_MLAT_STEP_DEGREES",

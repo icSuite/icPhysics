@@ -41,7 +41,7 @@ Candidate shared calculations include:
 
 - SI12-based proton correction and IMAGE camera-response equations;
 - the WIC/SI13 ratio method for electron energy and energy flux;
-- collapsed Zhang--Paxton evaluation, lookup, and probabilistic sampling;
+- grid-independent Zhang--Paxton evaluation, collapse, and probabilistic sampling;
 - Robinson Hall and Pedersen conductance and uncertainty propagation.
 
 Keep these outside icPhysics:
@@ -77,7 +77,7 @@ for assigning authoritative Kp to IMAGE frames and serializing its provenance.
   acceptable when justified; do not add fuvpy, ApexPy, pipeline packages, or
   machine-learning frameworks.
 - icPhysics owns the verified Zhang--Paxton (2008) transcription, published
-  coefficients, and shared collapse/lookup layer. Treat coefficient or
+  coefficients, and grid-independent collapse layer. Treat coefficient or
   equation changes as scientific changes: compare against the publication and
   preserve exact parity with the frozen standalone-package reference tests.
 - Do not download Kp or other external data at import time or inside a

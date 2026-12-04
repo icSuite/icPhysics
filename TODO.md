@@ -10,10 +10,9 @@ Last reviewed: 2026-12-04
 - [x] Copy the WIC electron response, energy-flux calculation, and uncertainty.
 - [x] Copy the WIC/SI13 ratio method, including its current fallbacks and clipping.
 - [x] Copy the Zhang--Paxton latitude collapse from icBuilder.
-- [x] Move the Zhang--Paxton lookup loader and bundled lookup table from
-  icBuilder to icPhysics.
 - [x] Add two direct precipitation entry points:
-  `precipitation_from_ratio()` and `precipitation_from_zhang_paxton()`.
+  `precipitation_from_ratio()` and
+  `precipitation_from_collapsed_zhang_paxton()`.
 - [x] Replace the placeholder functions in `icBuilder.PrecipitationImage`.
 - [x] Compare one complete orbit before removing the old icBuilder routines.
 - [x] Transcribe the Hardy et al. (1991) ion-model coefficients.
@@ -27,8 +26,7 @@ Last reviewed: 2026-12-04
 ## Ownership
 
 - `icPhysics` owns the published `ZP(Kp, MLT, MLAT)` transcription,
-  coefficients, collapse, uncertainty/sampling, lookup generation, lookup
-  file, and lookup loader.
+  coefficients, grid-independent collapse, and uncertainty/sampling.
 - `icBuilder` owns Kp acquisition and frame matching, grids, image processing,
   products, and orbit execution.
 

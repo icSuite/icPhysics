@@ -617,51 +617,6 @@ def precipitation_from_ratio(
     }
 
 
-def precipitation_from_zhang_paxton(
-    wic_corrected,
-    dwic_corrected,
-    kp,
-    mlt,
-):
-    """Return Zhang--Paxton E0 and corrected-WIC electron energy flux."""
-
-    from .zhang_paxton_lookup import load_zhang_paxton_lookup
-
-    lookup = load_zhang_paxton_lookup(kp)
-
-    mlt = np.asarray(mlt, dtype=float)
-    mlt_difference = np.mod(mlt - lookup["mlt"] + 12, 24) - 12
-    if mlt.shape != lookup["mlt"].shape or not np.allclose(mlt_difference, 0):
-        raise ValueError("MLT does not match the bundled IMAGE lookup")
-
-    E0 = np.asarray(lookup["E0"], dtype=float)
-    dE0 = np.asarray(lookup["dE0"], dtype=float)
-    if E0.shape != np.asarray(wic_corrected).shape:
-        raise ValueError("Kp and image dimensions do not match")
-
-    Wm = fWm(E0)
-    dWm = np.abs(fdWm_dE0(E0) * dE0)
-    Wprime = np.asarray(wic_corrected, dtype=float)
-    dWprime = np.asarray(dwic_corrected, dtype=float)
-    Fe = Wprime / Wm
-    dFe = fdFe(Wprime, Wm, dWprime, dWm)
-    varE0Fe = e0_fe_covariance(E0, Fe, dE0)
-
-    valid = (
-        np.isfinite(Wprime) & np.isfinite(dWprime)
-    )
-    for values in (E0, dE0, Fe, dFe, varE0Fe):
-        values[~valid] = np.nan
-
-    return {
-        "E0": E0,
-        "dE0": dE0,
-        "Fe": Fe,
-        "dFe": dFe,
-        "varE0Fe": varE0Fe,
-    }
-
-
 #%% Fixed modeled energy with observed WIC flux
 
 ELECTRON_RESPONSE_ENERGY_RANGE = (float(EE[0]), float(EE[-1]))
