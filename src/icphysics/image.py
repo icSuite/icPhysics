@@ -786,7 +786,7 @@ def precipitation_from_collapsed_zhang_paxton(
     predictive Zhang--Paxton model uncertainty.
     """
 
-    from .zhang_paxton import collapsed_zhang_paxton_q_weighted
+    from .zhang_paxton_collapse import collapsed_zhang_paxton_q_weighted
 
     collapsed = collapsed_zhang_paxton_q_weighted(kp, mlt)
     Wprime, dWprime, E0, dE0, model_valid = np.broadcast_arrays(

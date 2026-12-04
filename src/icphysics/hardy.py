@@ -45,7 +45,7 @@ from .hardy_coefficients import (
     ENERGY_FLUX_COEFFICIENTS,
     NUMBER_FLUX_COEFFICIENTS,
 )
-from .zhang_paxton import latitude_cell_area_weights, regular_latitude_grid
+from .zhang_paxton_collapse import latitude_cell_area_weights, regular_latitude_grid
 
 
 #%% Published background levels

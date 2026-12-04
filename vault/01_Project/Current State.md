@@ -1,8 +1,29 @@
 # Current State
 
-Last reviewed: 2026-11-02 (Fang 2025 conductance implemented)
-Repository snapshot: `feat/hardy-conductance` from `496e841`
-Worktree state: verified implementation and project-memory changes are uncommitted.
+Last reviewed: 2026-12-04 (Zhang--Paxton consolidation)
+Integration base: `7b26dfb` (`feat/hardy-conductance`)
+Worktree state: Zhang--Paxton consolidation is verified; preserved unrelated
+research and project-memory changes remain in the worktree.
+
+## Zhang--Paxton model consolidated into icPhysics
+
+icPhysics now owns the published Zhang--Paxton (2008) evaluator and coefficient
+transcription in separate `zhang_paxton_2008.py` and
+`zhang_paxton_coefficients.py` modules. IMAGE-specific latitude collapse and
+lookup behavior remain separate in `zhang_paxton_collapse.py` and
+`zhang_paxton_lookup.py`; IMAGE camera retrieval remains in `image.py`. The
+base `zhang_paxton()` evaluator and model-provenance constants are public.
+
+The external `zhangpaxton2008` runtime dependency has been removed. Coefficient
+arrays, scalar outputs, clipping behavior, and a 7-by-7-by-6 Kp/MLT/MLAT grid
+match the standalone package exactly. The isolated consolidation tree passes
+179 tests. All direct downstream icBuilder imports and provenance writers now use
+the icPhysics API; 31 focused icBuilder tests pass and a repository-wide source
+search finds no remaining runtime import outside the standalone repository. A
+wheel builds successfully with no `zhangpaxton2008` requirement in its metadata.
+
+The clean standalone repository is retained as historical validation evidence
+until its remote archival is explicitly approved.
 
 ## Flux-weighted collapsed Zhang--Paxton orbit evaluator added
 
@@ -147,7 +168,7 @@ conductance, published energy and number flux, their derived mean-energy ratio,
 local Robinson-effective mean energy and flux, and collapsed Robinson-effective
 mean energy. Invalid local effective values are masked; the latitude-independent
 collapsed result is repeated over MLAT only for polar display. The additional
-panels show full spatial Zhang--Paxton mean energy from `zhangpaxton2008` and
+panels show full spatial Zhang--Paxton mean energy from icPhysics and
 the existing `collapse_zhang_paxton` representative energy, repeated over MLAT.
 The latter uses its standard 0.05 mW m-2 threshold and 0.01-degree collapse
 grid. The figure layout is 3 by 4, with two unused axes hidden. Coarse-grid
@@ -369,18 +390,18 @@ method. A frozen scalar comparison matches the legacy combined ratio routine.
 Hall/Pedersen conductance and propagated uncertainty, including the established
 one-sided uncertainty at zero energy flux.
 
-Zhang--Paxton ownership is now settled: `ZhangPaxton2008` retains the published
-base model, while icPhysics will own the latitude collapse, uncertainty and
-sampling, lookup generation, bundled lookup file, and loader. icBuilder will
-eventually call icPhysics and contain no Zhang--Paxton implementation.
+Zhang--Paxton ownership was consolidated into icPhysics on 2026-12-04. The
+package owns the published base-model transcription, latitude collapse,
+uncertainty and sampling, lookup generation, bundled lookup file, and loader.
+icBuilder consumes those APIs without importing the standalone package.
 
 ## Confirmed boundary
 
 - icAnalyzer must not depend on the full icBuilder distribution because that
   would propagate pipeline dependencies such as fuvpy.
 - icPhysics sits below both projects and depends on neither.
-- `ZhangPaxton2008` remains the authoritative implementation of the published
-  Zhang--Paxton equations.
+- icPhysics is the authoritative shared implementation of the published
+  Zhang--Paxton equations and derived application layer.
 - icBuilder owns IMAGE preprocessing, coordinate handling, Kp assignment,
   orchestration, and files.
 - icAnalyzer owns VAE and statistical-analysis workflows.

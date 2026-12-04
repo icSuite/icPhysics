@@ -7,7 +7,7 @@ name = "icPhysics"
 version = "0.0.1"
 description = "Shared precipitation and conductance physics for IMAGE-FUV research"
 requires-python = ">=3.10"
-dependencies = ["numpy", "scipy", "netCDF4", "tqdm", "zhangpaxton2008"]
+dependencies = ["numpy", "scipy", "netCDF4", "tqdm"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

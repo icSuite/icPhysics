@@ -23,7 +23,7 @@ from functools import lru_cache
 
 import numpy as np
 
-from zhangpaxton2008 import zhang_paxton
+from .zhang_paxton_2008 import zhang_paxton
 
 from .robinson import hall, ped
 

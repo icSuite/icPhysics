@@ -16,7 +16,13 @@ from .image import (
     precipitation_from_zhang_paxton,
     proton_correct_images,
 )
-from .zhang_paxton import (
+from .zhang_paxton_2008 import (
+    zhang_paxton,
+    ZHANG_PAXTON_MODEL_DOI,
+    ZHANG_PAXTON_COEFFICIENT_VERSION,
+    ZHANG_PAXTON_IMPLEMENTATION_VERSION,
+)
+from .zhang_paxton_collapse import (
     collapse_zhang_paxton,
     collapsed_zhang_paxton_q_weighted,
     DEFAULT_COLLAPSED_MLT_STEP_HOURS,
@@ -73,6 +79,9 @@ __all__ = [
     "precipitation_from_ratio", "precipitation_from_zhang_paxton",
     "proton_correct_images", "PROTON_RESPONSE_ENERGY_RANGE",
     "PROTON_CORRECTION_UNCERTAINTY_MODES",
+    "zhang_paxton", "ZHANG_PAXTON_MODEL_DOI",
+    "ZHANG_PAXTON_COEFFICIENT_VERSION",
+    "ZHANG_PAXTON_IMPLEMENTATION_VERSION",
     "collapse_zhang_paxton", "load_zhang_paxton_lookup",
     "collapsed_zhang_paxton_q_weighted",
     "DEFAULT_COLLAPSED_MLT_STEP_HOURS",

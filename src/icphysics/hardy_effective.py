@@ -17,7 +17,7 @@ from .hardy_conductance import (
     _inverse_robinson_conductance,
     hardy_robinson_effective_precipitation,
 )
-from .zhang_paxton import (
+from .zhang_paxton_collapse import (
     DEFAULT_MLAT_STEP_DEGREES,
     latitude_cell_area_weights,
     regular_latitude_grid,

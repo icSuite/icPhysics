@@ -4,7 +4,7 @@ import numpy as np
 
 from icphysics import precipitation_from_collapsed_zhang_paxton
 from icphysics.image import e0_fe_covariance, fdFe, fdWm_dE0, fWm
-import icphysics.zhang_paxton as zhang_paxton_module
+import icphysics.zhang_paxton_collapse as zhang_paxton_module
 
 
 def test_collapsed_zhang_paxton_propagates_structural_spread(monkeypatch):

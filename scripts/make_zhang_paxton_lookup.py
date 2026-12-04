@@ -2,7 +2,6 @@
 
 from argparse import ArgumentParser
 from functools import partial
-from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -10,7 +9,8 @@ from netCDF4 import Dataset
 from tqdm import tqdm
 from tqdm.contrib.concurrent import process_map
 
-from icphysics.zhang_paxton import (
+from icphysics import ZHANG_PAXTON_IMPLEMENTATION_VERSION
+from icphysics.zhang_paxton_collapse import (
     DEFAULT_MLAT_STEP_DEGREES,
     FIGURE8_THRESHOLD,
     collapse_zhang_paxton,
@@ -140,7 +140,7 @@ def write_lookup(path, E0, dE0, E0_median, xi, eta, mlt):
         nc.lower_mlat_degrees = 50.0
         nc.upper_mlat_degrees = 90.0
         nc.latitude_step_degrees = DEFAULT_MLAT_STEP_DEGREES
-        nc.zhang_paxton_package_version = version("ZhangPaxton2008")
+        nc.zhang_paxton_package_version = ZHANG_PAXTON_IMPLEMENTATION_VERSION
 
 
 def main():

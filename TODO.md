@@ -1,6 +1,6 @@
 # TODO
 
-Last reviewed: 2026-08-30
+Last reviewed: 2026-12-04
 
 ## First working version
 
@@ -26,9 +26,9 @@ Last reviewed: 2026-08-30
 
 ## Ownership
 
-- `ZhangPaxton2008` owns the published `ZP(Kp, MLT, MLAT)` equations.
-- `icPhysics` owns the collapse, uncertainty/sampling, lookup generation,
-  lookup file, and lookup loader.
+- `icPhysics` owns the published `ZP(Kp, MLT, MLAT)` transcription,
+  coefficients, collapse, uncertainty/sampling, lookup generation, lookup
+  file, and lookup loader.
 - `icBuilder` owns Kp acquisition and frame matching, grids, image processing,
   products, and orbit execution.
 

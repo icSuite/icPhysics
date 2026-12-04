@@ -82,11 +82,21 @@ The collapsed Zhang--Paxton structural energy spread is not a measurement or
 predictive standard deviation and must remain labelled if used in a
 sensitivity ensemble.
 
-`ZhangPaxton2008` supplies the published empirical model. icPhysics contains
-the IMAGE-specific latitude collapse and legacy bundled 36-by-36 Kp lookup.
-The lookup generator also supports the frozen 46-by-46 detector grid without
-depending on icBuilder at runtime. Its coordinate template is versioned in
-icPhysics; the 901-layer detector lookup is generated separately when needed.
+icPhysics owns the published Zhang--Paxton empirical model and coefficient
+transcription in `zhang_paxton_2008.py` and
+`zhang_paxton_coefficients.py`. The base model is available directly:
+
+```python
+from icphysics import zhang_paxton
+
+mean_energy, energy_flux = zhang_paxton(kp, mlt, mlat)
+```
+
+The separate `zhang_paxton_collapse.py` module contains the IMAGE-specific
+latitude collapse and legacy bundled 36-by-36 Kp lookup. The lookup generator
+also supports the frozen 46-by-46 detector grid without depending on icBuilder
+at runtime. Its coordinate template is versioned in icPhysics; the 901-layer
+detector lookup is generated separately when needed.
 
 For arbitrary detector MLT, the cached flux-weighted collapsed evaluator and
 its corrected-WIC precipitation wrapper are available directly:

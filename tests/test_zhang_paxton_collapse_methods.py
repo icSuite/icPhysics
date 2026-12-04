@@ -3,14 +3,14 @@
 import numpy as np
 
 from icphysics.robinson import hall, ped
-from icphysics.zhang_paxton import (
+from icphysics.zhang_paxton_collapse import (
     _q_weighted_mlt_profile,
     collapsed_zhang_paxton_q_weighted,
     collapse_zhang_paxton,
     collapse_latitude_slice,
     latitude_cell_area_weights,
 )
-import icphysics.zhang_paxton as zhang_paxton_module
+import icphysics.zhang_paxton_collapse as zhang_paxton_module
 
 
 def test_area_and_q_weighted_means_and_structural_spreads():

@@ -1,5 +1,21 @@
 # Decision Log
 
+## 2026-12-04 — Consolidate Zhang--Paxton into icPhysics
+
+**Confirmed by the user:** icPhysics owns the published Zhang--Paxton (2008)
+model and coefficient transcription alongside its existing collapse, lookup,
+and IMAGE-specific retrieval layers. Consumers import the base model from
+icPhysics; the standalone `ZhangPaxton2008` package is no longer a runtime
+dependency.
+
+**Rationale:** published precipitation and conductance models already live in
+the shared physics package. Keeping the base model here gives icBuilder and
+icAnalyzer one model boundary while preserving separate modules for the
+published equations, derived collapse, lookup, and IMAGE retrieval. Exact
+coefficient and output parity with the standalone implementation is required.
+This decision supersedes the 2026-08-10 decision to retain the standalone
+package as model authority.
+
 Last reviewed: 2026-10-12
 
 ## 2026-10-12 — Integrate spectrum and measurement uncertainty into main

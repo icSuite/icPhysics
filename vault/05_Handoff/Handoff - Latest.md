@@ -1,8 +1,35 @@
 # Handoff - Latest
 
-Last updated: 2026-11-02
-Repository snapshot: `feat/hardy-conductance` from `496e841`
-Worktree state: verified implementation and memory changes are uncommitted.
+Last updated: 2026-12-04
+Integration base: `7b26dfb` (`feat/hardy-conductance`)
+Worktree state: consolidation verified; preserved unrelated research and
+project-memory changes remain uncommitted.
+
+## Latest checkpoint: Zhang--Paxton is consolidated into icPhysics
+
+The public `zhang_paxton(kp, mlt, mlat, clip=True)` model and its published
+coefficient tables now live in dedicated icPhysics modules. The derived
+latitude collapse, lookup, and IMAGE camera-retrieval layers remain separate.
+The standalone package is no longer a declared or imported runtime dependency.
+
+Verification is exact: coefficient arrays, scalar behavior, clipping, and a
+7-by-7-by-6 Kp/MLT/MLAT grid match the standalone implementation. The isolated
+consolidation tree passes 179 tests. Direct icBuilder imports and two provenance
+writers were migrated to the icPhysics API; 31 focused downstream tests pass,
+all modified scripts parse, and no direct standalone runtime import remains in
+the other repositories. A wheel builds successfully and its metadata contains
+no standalone-package requirement.
+
+Keep the clean standalone repository as validation history until remote
+archival is explicitly approved.
+
+## Portfolio impact
+
+- Central update needed: Yes
+- Changes: icPhysics is now the sole runtime authority for Zhang--Paxton; the
+  standalone project is superseded and ready for an archive decision.
+- Sync summary: consumers no longer require the standalone package; no
+  scientific output or production default changed.
 
 ## Latest checkpoint: cZP detector Product-2 route is ready
 

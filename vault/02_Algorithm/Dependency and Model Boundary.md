@@ -1,14 +1,11 @@
 # Dependency and Model Boundary
 
-Last reviewed: 2026-08-11
+Last reviewed: 2026-12-04
 Status: Accepted boundary; first extraction implemented
 
 ## Dependency direction
 
 ```text
-ZhangPaxton2008
-        |
-        v
      icPhysics
        /   \
       v     v
@@ -35,12 +32,13 @@ project.
 - accepts numerical Kp when a shared model calculation requires it;
 - exposes explicit units, uncertainty inputs, masks, and array behavior;
 - contains no orbit or file-product knowledge.
-- owns the Zhang--Paxton collapse, uncertainty/sampling, lookup generation,
-  bundled lookup file, and lookup loader;
+- owns the published Zhang--Paxton equations and coefficient transcription,
+  plus the collapse, uncertainty/sampling, lookup generation, bundled lookup
+  file, and lookup loader;
 
-`ZhangPaxton2008` remains the dependency that owns the published base
-`ZP(Kp, MLT, MLAT)` equations. icBuilder should not retain a third copy of
-application-specific Zhang--Paxton code.
+The standalone `ZhangPaxton2008` implementation was consolidated here after
+exact coefficient and numerical parity checks. Consumers should import the
+base model and higher-level application interfaces from icPhysics.
 
 ### icAnalyzer
 

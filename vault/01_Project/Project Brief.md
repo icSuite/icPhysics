@@ -1,6 +1,6 @@
 # Project Brief
 
-Last reviewed: 2026-08-10
+Last reviewed: 2026-12-04
 
 ## Purpose
 
@@ -22,8 +22,8 @@ icBuilder's heavy pipeline dependencies from propagating into icAnalyzer.
 
 - IMAGE camera-response and SI12 proton-correction calculations;
 - WIC/SI13 ratio-based electron energy and flux;
-- higher-level use of the external `ZhangPaxton2008` model, including the
-  collapsed estimate, lookup, and later sampling definition;
+- the published Zhang--Paxton (2008) model and coefficients, plus the
+  IMAGE-specific collapsed estimate, lookup, and sampling definition;
 - Robinson Hall/Pedersen conductance and uncertainty propagation;
 - simple public array-based APIs and numerical reference tests.
 
@@ -45,5 +45,6 @@ current icBuilder reference implementation before adoption.
 
 ## Repository position
 
-The project began as an empty MIT-licensed repository. Package layout, public
-API, dependencies, and extracted routines have not yet been implemented.
+The package now owns the shared scientific implementations used by icBuilder
+and icAnalyzer, including the verified Zhang--Paxton transcription previously
+maintained in the standalone `ZhangPaxton2008` repository.

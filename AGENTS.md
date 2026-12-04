@@ -10,9 +10,6 @@ processing, coordinate, file-I/O, or orchestration stack.
 The intended dependency direction is:
 
 ```text
-ZhangPaxton2008
-        |
-        v
      icPhysics
        /   \
       v     v
@@ -76,12 +73,13 @@ for assigning authoritative Kp to IMAGE frames and serializing its provenance.
   obscure the calculation.
 - Do not add file-product classes, plotting, command-line orchestration,
   factories, plugin systems, compatibility frameworks, or speculative APIs.
-- Keep dependencies minimal. NumPy/SciPy-level numerical dependencies and the
-  focused `ZhangPaxton2008` package are acceptable when justified; do not add
-  fuvpy, ApexPy, NetCDF pipeline packages, or machine-learning frameworks.
-- Do not copy Zhang--Paxton equations into this repository. Depend on the
-  maintained `ZhangPaxton2008` package and add only the shared higher-level
-  collapse or sampling logic needed by the two consuming projects.
+- Keep dependencies minimal. NumPy/SciPy-level numerical dependencies are
+  acceptable when justified; do not add fuvpy, ApexPy, pipeline packages, or
+  machine-learning frameworks.
+- icPhysics owns the verified Zhang--Paxton (2008) transcription, published
+  coefficients, and shared collapse/lookup layer. Treat coefficient or
+  equation changes as scientific changes: compare against the publication and
+  preserve exact parity with the frozen standalone-package reference tests.
 - Do not download Kp or other external data at import time or inside a
   scientific calculation.
 

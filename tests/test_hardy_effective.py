@@ -11,7 +11,7 @@ from icphysics import (
     hardy_robinson_effective_precipitation,
     ped,
 )
-from icphysics.zhang_paxton import regular_latitude_grid
+from icphysics.zhang_paxton_collapse import regular_latitude_grid
 
 
 def test_collapsed_effective_precipitation_round_trips_robinson():
